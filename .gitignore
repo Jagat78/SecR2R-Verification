@@ -1,0 +1,21 @@
+# Ignore OS and editor files
+.DS_Store
+Thumbs.db
+
+# Ignore backup and temporary files
+*~
+*.swp
+*.tmp
+
+# Ignore compiled or generated files
+*.out
+*.log
+*.aux
+*.toc
+*.pdf
+
+# Ignore ProVerif output
+result.txt
+
+# Ignore VS Code settings
+.vscode/

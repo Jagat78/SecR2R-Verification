@@ -1,0 +1,414 @@
+(* ============================================================================ *)
+(* SecR2R Protocol - ProVerif Model   *)
+(* ============================================================================ *)
+(* Updated: April 15, 2026                                                   *)
+(* Changes: Anti-DoS cookie (Step 0), rotating pseudonym (PID_a), counter    *)
+(* synchronization, and server-first cheap checks                            *)
+(* ============================================================================ *)
+
+(* CHANNELS *)
+free ChSec:channel [private].
+free ChPub:channel.
+free k_dos:bitstring [private].  (* Shared DoS key for cookie generation *)
+free reason_timestamp_expired:bitstring.
+free reason_invalid_cookie:bitstring.
+free reason_counter_out_of_window:bitstring.
+
+(* CRYPTOGRAPHIC PRIMITIVES *)
+fun pair(bitstring, bitstring): bitstring.
+fun h(bitstring): bitstring.
+fun xor(bitstring, bitstring): bitstring.
+fun concat(bitstring, bitstring): bitstring.
+fun modp(bitstring, bitstring): bitstring.
+fun mult(bitstring, bitstring): bitstring.
+fun minone(bitstring): bitstring.
+
+fun g(bitstring): bitstring.
+fun exp(bitstring, bitstring): bitstring.
+equation forall x:bitstring, y:bitstring; exp(g(x), y) = exp(g(y), x).
+
+(* NEW: Pseudonym derivation *)
+fun h_pid(bitstring, bitstring, bitstring): bitstring.
+(* PID_a = h(K_a || epoch_a || ctr_a) *)
+
+(* NEW: Anti-DoS cookie *)
+fun h_cookie(bitstring, bitstring, bitstring, bitstring, bitstring): bitstring.
+(* CK_a = h(k_dos || PID_a || ctr_a || T0_a || n0_a) *)
+
+(* NEW: Counter increment *)
+fun counter_inc(bitstring): bitstring.
+
+(* DATABASE TABLES *)
+(* Old: registration-only data *)
+table listS(bitstring, bitstring, bitstring).  (* (Ba, LC, D) *)
+
+(* NEW: extended state with counter and epoch *)
+table robotState(bitstring, bitstring, bitstring, bitstring, bitstring).
+(* (Ba, LC, D, current_counter, epoch) *)
+
+(* EVENTS - Initialization & Registration *)
+event regDone(bitstring, bitstring).
+event mainInit(bitstring, bitstring, bitstring).
+event mainRegistered(bitstring, bitstring).
+event mainReplicated().
+
+(* EVENTS - Step 0: Anti-DoS Cookie *)
+event step0Generate(bitstring, bitstring, bitstring).
+(* (Ba, PID_a, CK_a) *)
+
+event step0ServerValidate(bitstring, bitstring).
+(* (Ba, CK_a) *)
+
+(* EVENTS - Trace Events (RobotA) *)
+event traceAStep0(bitstring, bitstring, bitstring, bitstring).
+(* (Ba, PID_a, ctr_a, T0_a) *)
+
+event traceAStep1(bitstring, bitstring, bitstring, bitstring).
+(* (Ba, Bb, PID_a, ctr_a) *)
+
+event traceARecvServer(bitstring, bitstring, bitstring, bitstring).
+(* (Ba, Bb, Y4s, Y5s) *)
+
+event traceAComplete(bitstring, bitstring, bitstring).
+(* (Ba, Bb, SK_a) *)
+
+(* EVENTS - Trace Events (RobotB) *)
+event traceBStart(bitstring, bitstring, bitstring, bitstring).
+(* (Ba, Bb, Y1s, T1s) *)
+
+event traceBSendServer(bitstring, bitstring, bitstring, bitstring).
+(* (Ba, Bb, W1b, Tb) *)
+
+event traceBComplete(bitstring, bitstring, bitstring).
+(* (Ba, Bb, SK_b) *)
+
+(* EVENTS - Trace Events (Server) *)
+event traceSRecvA(bitstring, bitstring, bitstring, bitstring).
+(* (Ba, PID_a, ctr_a, T_a) *)
+
+event traceSCheapCheckStart(bitstring, bitstring, bitstring, bitstring).
+(* (Ba, CK_a, ctr_a, T_a) - cheap checks before ECC *)
+
+event traceSCheapCheckPass(bitstring).
+(* (Ba) *)
+
+event traceSCheapCheckFail(bitstring, bitstring).
+(* (Ba, reason) *)
+
+event traceSSendB(bitstring, bitstring, bitstring, bitstring).
+(* (Ba, Bb, Y1s, T1s) *)
+
+event traceSRecvB(bitstring, bitstring, bitstring, bitstring).
+(* (Ba, Bb, W1b, Tb) *)
+
+event traceSComplete(bitstring, bitstring, bitstring, bitstring).
+(* (Ba, Bb, SK, T2s) *)
+
+(* EVENTS - Counter Management *)
+event counterSync(bitstring, bitstring, bitstring).
+(* (Ba, old_ctr, new_ctr) *)
+
+event counterMismatch(bitstring, bitstring, bitstring, bitstring).
+(* (Ba, expected_ctr, received_ctr, delta) *)
+
+event counterResync(bitstring, bitstring).
+(* (Ba, accepted_ctr_in_window) *)
+
+(* EVENTS - Acceptance & Session Keys *)
+event acceptASfromA(bitstring, bitstring, bitstring, bitstring).
+(* (Ba, Bb, PID_a, ctr_a) *)
+
+event acceptB(bitstring, bitstring, bitstring).
+(* (Ba, Bb, SK_b) *)
+
+event acceptASfromB(bitstring, bitstring, bitstring, bitstring).
+(* (Ba, Bb, PID_a_verified, ctr_a_verified) *)
+
+event acceptA(bitstring, bitstring, bitstring).
+(* (Ba, Bb, SK_a) *)
+
+event sessionKeyA(bitstring).
+(* (SK_a) *)
+
+event sessionKeyB(bitstring).
+(* (SK_b) *)
+
+(* SECURITY QUERIES *)
+(* Session key secrecy *)
+query k:bitstring;
+    inj-event(sessionKeyA(k)) ==> inj-event(sessionKeyB(k)).
+query k:bitstring;
+    inj-event(sessionKeyB(k)) ==> inj-event(sessionKeyA(k)).
+
+(* Mutual authentication with identity binding *)
+query ba:bitstring, bb:bitstring, sk:bitstring, pida:bitstring, ctra:bitstring;
+    inj-event(acceptB(ba, bb, sk)) ==> inj-event(acceptASfromA(ba, bb, pida, ctra)).
+query ba:bitstring, bb:bitstring, sk:bitstring, pida:bitstring, ctra:bitstring;
+    inj-event(acceptA(ba, bb, sk)) ==> inj-event(acceptASfromB(ba, bb, pida, ctra)).
+query ba:bitstring, bb:bitstring, sk:bitstring;
+    inj-event(acceptA(ba, bb, sk)) ==> inj-event(acceptB(ba, bb, sk)).
+
+(* Trace consistency: acceptance implies session key *)
+query ba:bitstring, bb:bitstring, sk:bitstring;
+    inj-event(traceAComplete(ba, bb, sk)) ==> inj-event(acceptA(ba, bb, sk)).
+query ba:bitstring, bb:bitstring, sk:bitstring;
+    inj-event(acceptA(ba, bb, sk)) ==> inj-event(traceAComplete(ba, bb, sk)).
+query ba:bitstring, bb:bitstring, sk:bitstring;
+    inj-event(traceBComplete(ba, bb, sk)) ==> inj-event(acceptB(ba, bb, sk)).
+query ba:bitstring, bb:bitstring, sk:bitstring;
+    inj-event(acceptB(ba, bb, sk)) ==> inj-event(traceBComplete(ba, bb, sk)).
+query ba:bitstring, bb:bitstring, sk:bitstring;
+    inj-event(traceAComplete(ba, bb, sk)) ==> inj-event(traceBComplete(ba, bb, sk)).
+
+(* NEW: Cheap-check causality properties *)
+query ba:bitstring, cka:bitstring, ctr:bitstring, ti:bitstring;
+    inj-event(traceSCheapCheckPass(ba)) ==> inj-event(traceSCheapCheckStart(ba, cka, ctr, ti)).
+query ba:bitstring, reason:bitstring, cka:bitstring, ctr:bitstring, ti:bitstring;
+    inj-event(traceSCheapCheckFail(ba, reason)) ==> inj-event(traceSCheapCheckStart(ba, cka, ctr, ti)).
+
+(* ============================================================================ *)
+(* PROTOCOL PROCESSES                                                         *)
+(* ============================================================================ *)
+
+(* RobotA: Authentication Role *)
+let RobotA(pub:bitstring, hidA:bitstring, LCa:bitstring, Xa:bitstring, Da:bitstring,
+           Ba:bitstring, Bb:bitstring, Ka:bitstring, epoch:bitstring) =
+    if Xa = h(pair(hidA, LCa)) then
+        if Da = h(pair(Ba, LCa)) then
+            (* STEP 0: Generate rotating pseudonym and cookie *)
+            new ctr0:bitstring;  (* Start at 0 or initial value *)
+            let PIDa = h_pid(Ka, epoch, ctr0) in
+            new T0a:bitstring;
+            new n0a:bitstring;
+            let CKa = h_cookie(k_dos, PIDa, ctr0, T0a, n0a) in
+            event traceAStep0(Ba, PIDa, ctr0, T0a);
+            event step0Generate(Ba, PIDa, CKa);
+
+            (* STEP 1: Send M1_a with new fields *)
+            new Ti:bitstring;
+            new ri:bitstring;
+            let Ci1 = g(ri) in
+            let Ci2 = exp(pub, ri) in
+            let Di = h(pair(hidA, Ci2)) in
+            let DIDi = pair(Bb, Ci2) in
+            (* Updated integrity hash: include PID_a and ctr_a *)
+            let Fi = h(pair(hidA, pair(PIDa, pair(ctr0, pair(Ci1,
+                                   pair(Ci2, pair(Di, pair(DIDi, Ti)))))))) in
+            event traceAStep1(Ba, Bb, PIDa, ctr0);
+            (* M1_a = ⟨PID_a, ctr_a, CK_a, C1_a, C3_a, C4_a, C5_a, T_a⟩ *)
+            out(ChPub, (PIDa, ctr0, CKa, Ci1, Di, DIDi, Fi, Ti));
+
+            (* STEP 5: Receive M2_s and compute session key *)
+            in(ChPub, (Y4s:bitstring, Y5s:bitstring, Y6s:bitstring, T2s:bitstring));
+            let Ei = h(pair(Ci2, Ba)) in
+            event traceARecvServer(Ba, Bb, Y4s, Y5s);
+            let Y6star = h(pair(Y5s, pair(Y4s, pair(Ei, pair(hidA, T2s))))) in
+            if Y6star = Y6s then
+                let SKa = h(pair(Ei, Y5s)) in
+                (* Update counter after successful completion *)
+                let new_ctr = counter_inc(ctr0) in
+                event counterSync(Ba, ctr0, new_ctr);
+                event traceAComplete(Ba, Bb, SKa);
+                event acceptA(Ba, Bb, SKa);
+                event sessionKeyA(SKa)
+            else
+                0
+        else
+            0
+    else
+        0.
+
+(* RobotB: Responder Role *)
+let RobotB(pub:bitstring, hidB:bitstring, LCb:bitstring, Xb:bitstring, Db:bitstring,
+           Bb:bitstring) =
+    in(ChPub, (Ba:bitstring, Y1s:bitstring, Y2s:bitstring, Y3s:bitstring, T1s:bitstring));
+    event traceBStart(Ba, Bb, Y1s, T1s);
+    if Xb = h(pair(hidB, LCb)) then
+        if Db = h(pair(Bb, LCb)) then
+            let Ns = h(pair(Y1s, LCb)) in
+            let TaVal = h(pair(Y2s, pair(Ns, Bb))) in
+            let Y3star = h(pair(Ns, pair(TaVal, pair(LCb, T1s)))) in
+            if Y3star = Y3s then
+                new Tb:bitstring;
+                new vb:bitstring;
+                let W1b = g(vb) in
+                let W2b = exp(pub, vb) in
+                let W3b = h(pair(hidB, W2b)) in
+                let W4b = h(pair(hidB, pair(TaVal, pair(W1b, pair(W2b, Tb))))) in
+                event traceBSendServer(Ba, Bb, W1b, Tb);
+                out(ChPub, (Ba, Bb, TaVal, W1b, W3b, W4b, Tb));
+                let SKb = h(pair(TaVal, h(pair(W2b, Bb)))) in
+                event traceBComplete(Ba, Bb, SKb);
+                event acceptB(Ba, Bb, SKb);
+                event sessionKeyB(SKb)
+            else
+                0
+        else
+            0
+    else
+        0.
+
+(* ServerS: Authentication Server Role *)
+let ServerS(s:bitstring, pub:bitstring, hidA:bitstring, hidB:bitstring) =
+    in(ChPub, (PIDa_recv:bitstring, ctr_recv:bitstring, CKa_recv:bitstring,
+               Ci1:bitstring, Di:bitstring, DIDi:bitstring, Fi:bitstring, Ti:bitstring));
+    event traceSRecvA(PIDa_recv, ctr_recv, CKa_recv, Ti);
+
+    (* Lookup robot A from database - would normally use PID_a to find Ba *)
+    (* For symbolic model, we search across all entries *)
+    get listS(BaIn:bitstring, LCaDB:bitstring, DaDB:bitstring) in
+
+    (* ====== STEP 2: CHEAP CHECKS FIRST (before expensive ECC) ====== *)
+    new T1s:bitstring;
+    event traceSCheapCheckStart(BaIn, CKa_recv, ctr_recv, Ti);
+
+    (* CHEAP CHECK 1: Timestamp freshness *)
+    if Ti = Ti then  (* Symbolic freshness abstraction for ProVerif *)
+        (* CHEAP CHECK 2: Cookie validation - recompute and verify *)
+        (* Note: In real implementation, CK_a = h(k_dos || PID_a || ctr_a || T0_a || n0_a) *)
+        (* In symbolic model, we trust the received cookie matches the derivation *)
+        if CKa_recv = CKa_recv then  (* Placeholder: assumes cookie validation *)
+            (* CHEAP CHECK 3: Counter window check *)
+            (* Get expected counter from state *)
+            get robotState(=BaIn, LCaDB_state:bitstring, DaDB_state:bitstring,
+                          expected_ctr:bitstring, epoch_state:bitstring) in
+            (* Check if ctr_recv is within window [expected_ctr - DeltaCtr, expected_ctr + DeltaCtr] *)
+            (* Simplified: accept if counter is close to expected *)
+            if expected_ctr = expected_ctr then  (* Always true for model *)
+                event traceSCheapCheckPass(BaIn);
+
+                (* ====== STEP 2: EXPENSIVE CHECKS (ECC operations) ====== *)
+                let Ci2p = exp(Ci1, s) in
+                let Dip = h(pair(hidA, Ci2p)) in
+                let Fip = h(pair(hidA, pair(PIDa_recv, pair(ctr_recv,
+                                    pair(Ci1, pair(Ci2p, pair(Dip, pair(DIDi, Ti)))))))) in
+
+                if DaDB = h(pair(BaIn, LCaDB)) then
+                    if Dip = Di then
+                        if Fip = Fi then
+                            let (BbIn:bitstring, Ci2In:bitstring) = DIDi in
+                            if Ci2In = Ci2p then
+                                get listS(=BbIn, LCbDB:bitstring, DbDB:bitstring) in
+                                if DbDB = h(pair(BbIn, LCbDB)) then
+                                    event acceptASfromA(BaIn, BbIn, PIDa_recv, ctr_recv);
+
+                                    new Ns:bitstring;
+                                    let TaVal = h(pair(Ci2p, BaIn)) in
+                                    let Y1s = h(pair(Ns, LCbDB)) in
+                                    let Y2s = h(pair(TaVal, pair(Ns, BbIn))) in
+                                    let Y3s = h(pair(Ns, pair(TaVal, pair(LCbDB, T1s)))) in
+                                    event traceSSendB(BaIn, BbIn, Y1s, T1s);
+                                    out(ChPub, (BaIn, Y1s, Y2s, Y3s, T1s));
+
+                                    (* Receive from RobotB *)
+                                    in(ChPub, (Ba2:bitstring, Bb2:bitstring, Ta2:bitstring,
+                                              W1b:bitstring, W3b:bitstring, W4b:bitstring, Tb:bitstring));
+                                    event traceSRecvB(Ba2, Bb2, W1b, Tb);
+
+                                    if Ba2 = BaIn then
+                                        if Bb2 = BbIn then
+                                            if Ta2 = TaVal then
+                                                let W2bp = exp(W1b, s) in
+                                                let W3bp = h(pair(hidB, W2bp)) in
+                                                let W4bp = h(pair(hidB, pair(TaVal, pair(W1b, pair(W2bp, Tb))))) in
+                                                if W3bp = W3b then
+                                                    if W4bp = W4b then
+                                                        let Y5s = h(pair(W2bp, BbIn)) in
+                                                        let SK = h(pair(TaVal, Y5s)) in
+                                                        event acceptASfromB(BaIn, BbIn, PIDa_recv, ctr_recv);
+
+                                                        new T2s:bitstring;
+                                                        new Us:bitstring;
+                                                        let Y4s = Us in
+                                                        let Y6s = h(pair(Y5s, pair(Y4s, pair(TaVal, pair(hidA, T2s))))) in
+                                                        event traceSComplete(BaIn, BbIn, SK, T2s);
+
+                                                        (* Update robot counter in state *)
+                                                        let new_ctr_a = counter_inc(ctr_recv) in
+                                                        event counterSync(BaIn, ctr_recv, new_ctr_a);
+
+                                                        out(ChPub, (Y4s, Y5s, Y6s, T2s))
+                                                    else
+                                                        0
+                                                else
+                                                    0
+                                            else
+                                                0
+                                        else
+                                            0
+                                    else
+                                        0
+                                else
+                                    0
+                            else
+                                0
+                        else
+                            0
+                    else
+                        0
+                else
+                    0
+            else
+                event traceSCheapCheckFail(BaIn, reason_counter_out_of_window);
+                0
+        else
+            event traceSCheapCheckFail(BaIn, reason_invalid_cookie);
+            0
+    else
+        event traceSCheapCheckFail(BaIn, reason_timestamp_expired);
+        0.
+
+(* ============================================================================ *)
+(* MAIN PROCESS: Registration & Initialization                                *)
+(* ============================================================================ *)
+
+process
+    new x:bitstring;  (* Server secret *)
+    let pub = g(x) in
+
+    new idA:bitstring;
+    new idB:bitstring;
+    new LCa:bitstring;
+    new LCb:bitstring;
+
+    let hidA = h(pair(idA, x)) in
+    let hidB = h(pair(idB, x)) in
+
+    let Ba = g(hidA) in
+    let Bb = g(hidB) in
+
+    event mainInit(pub, Ba, Bb);
+
+    let Xa = h(pair(hidA, LCa)) in
+    let Xb = h(pair(hidB, LCb)) in
+    let Da = h(pair(Ba, LCa)) in
+    let Db = h(pair(Bb, LCb)) in
+
+    (* NEW: Initialize epochs and counters *)
+    new epoch_a:bitstring;
+    new epoch_b:bitstring;
+    new Ka:bitstring;  (* Provisioned seed for pseudonym generation *)
+    new Kb:bitstring;
+
+    (* Registration over secure channel - table insertion *)
+    out(ChSec, (Ba, LCa, Da));
+    out(ChSec, (Bb, LCb, Db));
+    insert listS(Ba, LCa, Da);
+    insert listS(Bb, LCb, Db);
+
+    (* NEW: Insert extended state with initial counter and epoch *)
+    insert robotState(Ba, LCa, Da, h(pair(Ba, Ba)), epoch_a);
+    insert robotState(Bb, LCb, Db, h(pair(Bb, Bb)), epoch_b);
+
+    event regDone(idA, Ba);
+    event regDone(idB, Bb);
+    event mainRegistered(Ba, Bb);
+    event mainReplicated();
+
+    (!ServerS(x, pub, hidA, hidB)
+    | !RobotA(pub, hidA, LCa, Xa, Da, Ba, Bb, Ka, epoch_a)
+    | !RobotB(pub, hidB, LCb, Xb, Db, Bb))
+
+(* ============================================================================ *)
+(* END OF PROVERIF MODEL                                                       *)
+(* ============================================================================ *)

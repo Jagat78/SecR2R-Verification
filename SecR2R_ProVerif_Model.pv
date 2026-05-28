@@ -1,0 +1,219 @@
+free ChSec:channel [private].
+free ChPub:channel.
+
+fun pair(bitstring, bitstring): bitstring.
+fun h(bitstring): bitstring.
+fun xor(bitstring, bitstring): bitstring.
+fun concat(bitstring, bitstring): bitstring.
+fun modp(bitstring, bitstring): bitstring.
+fun mult(bitstring, bitstring): bitstring.
+fun minone(bitstring): bitstring.
+
+fun g(bitstring): bitstring.
+fun exp(bitstring, bitstring): bitstring.
+equation forall x:bitstring, y:bitstring; exp(g(x), y) = exp(g(y), x).
+
+table listS(bitstring, bitstring, bitstring).
+
+event regDone(bitstring, bitstring).
+event mainInit(bitstring, bitstring, bitstring).
+event mainRegistered(bitstring, bitstring).
+event mainReplicated().
+
+event traceAStart(bitstring, bitstring, bitstring, bitstring).
+event traceARecvServer(bitstring, bitstring, bitstring, bitstring, bitstring).
+event traceAComplete(bitstring, bitstring, bitstring).
+
+event traceBStart(bitstring, bitstring, bitstring, bitstring).
+event traceBSendServer(bitstring, bitstring, bitstring, bitstring).
+event traceBComplete(bitstring, bitstring, bitstring).
+
+event traceSRecvA(bitstring, bitstring, bitstring).
+event traceSSendB(bitstring, bitstring, bitstring, bitstring).
+event traceSRecvB(bitstring, bitstring, bitstring, bitstring).
+event traceSComplete(bitstring, bitstring, bitstring, bitstring).
+
+event acceptASfromA(bitstring, bitstring).
+event acceptB(bitstring, bitstring, bitstring).
+event acceptASfromB(bitstring, bitstring, bitstring).
+event acceptA(bitstring, bitstring, bitstring).
+event sessionKeyA(bitstring).
+event sessionKeyB(bitstring).
+
+query k:bitstring;
+    inj-event(sessionKeyA(k)) ==> inj-event(sessionKeyB(k)).
+query k:bitstring;
+    inj-event(sessionKeyB(k)) ==> inj-event(sessionKeyA(k)).
+query ba:bitstring, bb:bitstring, sk:bitstring;
+    inj-event(acceptB(ba, bb, sk)) ==> inj-event(acceptASfromA(ba, bb)).
+query ba:bitstring, bb:bitstring, sk:bitstring;
+    inj-event(acceptA(ba, bb, sk)) ==> inj-event(acceptASfromB(ba, bb, sk)).
+query ba:bitstring, bb:bitstring, sk:bitstring;
+    inj-event(acceptA(ba, bb, sk)) ==> inj-event(acceptB(ba, bb, sk)).
+
+(* Trace-consistency queries for detailed event logging. *)
+query ba:bitstring, bb:bitstring, sk:bitstring;
+    inj-event(traceAComplete(ba, bb, sk)) ==> inj-event(acceptA(ba, bb, sk)).
+query ba:bitstring, bb:bitstring, sk:bitstring;
+    inj-event(acceptA(ba, bb, sk)) ==> inj-event(traceAComplete(ba, bb, sk)).
+query ba:bitstring, bb:bitstring, sk:bitstring;
+    inj-event(traceBComplete(ba, bb, sk)) ==> inj-event(acceptB(ba, bb, sk)).
+query ba:bitstring, bb:bitstring, sk:bitstring;
+    inj-event(acceptB(ba, bb, sk)) ==> inj-event(traceBComplete(ba, bb, sk)).
+query ba:bitstring, bb:bitstring, sk:bitstring;
+    inj-event(traceAComplete(ba, bb, sk)) ==> inj-event(traceBComplete(ba, bb, sk)).
+
+let RobotA(pub:bitstring, hidA:bitstring, LCa:bitstring, Xa:bitstring, Da:bitstring, Ba:bitstring, Bb:bitstring) =
+    if Xa = h(pair(hidA, LCa)) then
+        if Da = h(pair(Ba, LCa)) then
+            new Ti:bitstring;
+            new ri:bitstring;
+            let Ci1 = g(ri) in
+            let Ci2 = exp(pub, ri) in
+            let Di = h(pair(hidA, Ci2)) in
+            let DIDi = pair(Bb, Ci2) in
+            let Fi = h(pair(hidA, pair(Ci1, pair(Ci2, pair(Di, pair(DIDi, Ti)))))) in
+            event traceAStart(Ba, Bb, Ci1, Ti);
+            out(ChPub, (Ci1, Ba, Di, DIDi, Fi, Ti));
+            in(ChPub, (Y4s:bitstring, Y5s:bitstring, Y6s:bitstring, T2s:bitstring));
+            let Ei = h(pair(Ci2, Ba)) in
+            event traceARecvServer(Ba, Bb, Y4s, Y5s, T2s);
+            let Y6star = h(pair(Y5s, pair(Y4s, pair(Ei, pair(hidA, T2s))))) in
+            if Y6star = Y6s then
+                let SKa = h(pair(Ei, Y5s)) in
+                event traceAComplete(Ba, Bb, SKa);
+                event acceptA(Ba, Bb, SKa);
+                event sessionKeyA(SKa)
+            else
+                0
+        else
+            0
+    else
+        0.
+
+let RobotB(pub:bitstring, hidB:bitstring, LCb:bitstring, Xb:bitstring, Db:bitstring, Bb:bitstring) =
+    in(ChPub, (Ba:bitstring, Y1s:bitstring, Y2s:bitstring, Y3s:bitstring, T1s:bitstring));
+    event traceBStart(Ba, Bb, Y1s, T1s);
+    if Xb = h(pair(hidB, LCb)) then
+        if Db = h(pair(Bb, LCb)) then
+            let Ns = h(pair(Y1s, LCb)) in
+            let TaVal = h(pair(Y2s, pair(Ns, Bb))) in
+            let Y3star = h(pair(Ns, pair(TaVal, pair(LCb, T1s)))) in
+            if Y3star = Y3s then
+                new Tb:bitstring;
+                new vb:bitstring;
+                let W1b = g(vb) in
+                let W2b = exp(pub, vb) in
+                let W3b = h(pair(hidB, W2b)) in
+                let W4b = h(pair(hidB, pair(TaVal, pair(W1b, pair(W2b, Tb))))) in
+                event traceBSendServer(Ba, Bb, W1b, Tb);
+                out(ChPub, (Ba, Bb, TaVal, W1b, W3b, W4b, Tb));
+                let SKb = h(pair(TaVal, h(pair(W2b, Bb)))) in
+                event traceBComplete(Ba, Bb, SKb);
+                event acceptB(Ba, Bb, SKb);
+                event sessionKeyB(SKb)
+            else
+                0
+        else
+            0
+    else
+        0.
+
+let ServerS(s:bitstring, pub:bitstring, hidA:bitstring, hidB:bitstring) =
+    in(ChPub, (Ci1:bitstring, BaIn:bitstring, Di:bitstring, DIDi:bitstring, Fi:bitstring, Ti:bitstring));
+    event traceSRecvA(BaIn, Ci1, Ti);
+    get listS(=BaIn, LCaDB:bitstring, DaDB:bitstring) in
+    let Ci2p = exp(Ci1, s) in
+    let Dip = h(pair(hidA, Ci2p)) in
+    let Fip = h(pair(hidA, pair(Ci1, pair(Ci2p, pair(Dip, pair(DIDi, Ti)))))) in
+    if DaDB = h(pair(BaIn, LCaDB)) then
+        if Dip = Di then
+            if Fip = Fi then
+                let (BbIn:bitstring, Ci2In:bitstring) = DIDi in
+                if Ci2In = Ci2p then
+                    get listS(=BbIn, LCbDB:bitstring, DbDB:bitstring) in
+                    if DbDB = h(pair(BbIn, LCbDB)) then
+                        event acceptASfromA(BaIn, BbIn);
+                        new T1s:bitstring;
+                        new Ns:bitstring;
+                        let TaVal = h(pair(Ci2p, BaIn)) in
+                        let Y1s = h(pair(Ns, LCbDB)) in
+                        let Y2s = h(pair(TaVal, pair(Ns, BbIn))) in
+                        let Y3s = h(pair(Ns, pair(TaVal, pair(LCbDB, T1s)))) in
+                        event traceSSendB(BaIn, BbIn, Y1s, T1s);
+                        out(ChPub, (BaIn, Y1s, Y2s, Y3s, T1s));
+                        in(ChPub, (Ba2:bitstring, Bb2:bitstring, Ta2:bitstring, W1b:bitstring, W3b:bitstring, W4b:bitstring, Tb:bitstring));
+                        event traceSRecvB(Ba2, Bb2, W1b, Tb);
+                        if Ba2 = BaIn then
+                            if Bb2 = BbIn then
+                                if Ta2 = TaVal then
+                                    let W2bp = exp(W1b, s) in
+                                    let W3bp = h(pair(hidB, W2bp)) in
+                                    let W4bp = h(pair(hidB, pair(TaVal, pair(W1b, pair(W2bp, Tb))))) in
+                                    if W3bp = W3b then
+                                        if W4bp = W4b then
+                                            let Y5s = h(pair(W2bp, BbIn)) in
+                                            let SK = h(pair(TaVal, Y5s)) in
+                                            event acceptASfromB(BaIn, BbIn, SK);
+                                            new T2s:bitstring;
+                                            new Us:bitstring;
+                                            let Y4s = Us in
+                                            let Y6s = h(pair(Y5s, pair(Y4s, pair(TaVal, pair(hidA, T2s))))) in
+                                            event traceSComplete(BaIn, BbIn, SK, T2s);
+                                            out(ChPub, (Y4s, Y5s, Y6s, T2s))
+                                        else
+                                            0
+                                    else
+                                        0
+                                else
+                                    0
+                            else
+                                0
+                        else
+                            0
+                    else
+                        0
+                else
+                    0
+            else
+                0
+        else
+            0
+    else
+        0.
+
+process
+    new x:bitstring;
+    let pub = g(x) in
+
+    new idA:bitstring;
+    new idB:bitstring;
+    new LCa:bitstring;
+    new LCb:bitstring;
+
+    let hidA = h(pair(idA, x)) in
+    let hidB = h(pair(idB, x)) in
+
+    let Ba = g(hidA) in
+    let Bb = g(hidB) in
+
+    event mainInit(pub, Ba, Bb);
+
+    let Xa = h(pair(hidA, LCa)) in
+    let Xb = h(pair(hidB, LCb)) in
+    let Da = h(pair(Ba, LCa)) in
+    let Db = h(pair(Bb, LCb)) in
+
+    (* Registration over secure channel ChSec is abstracted by table insertion. *)
+    out(ChSec, (Ba, LCa, Da));
+    out(ChSec, (Bb, LCb, Db));
+    insert listS(Ba, LCa, Da);
+    insert listS(Bb, LCb, Db);
+    event regDone(idA, Ba);
+    event regDone(idB, Bb);
+    event mainRegistered(Ba, Bb);
+    event mainReplicated();
+
+    (!ServerS(x, pub, hidA, hidB)
+    | !RobotA(pub, hidA, LCa, Xa, Da, Ba, Bb)
+    | !RobotB(pub, hidB, LCb, Xb, Db, Bb))

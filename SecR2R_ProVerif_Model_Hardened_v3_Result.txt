@@ -1,0 +1,478 @@
+Linear part:
+exp(g(x),y) = exp(g(y),x)
+Completing equations...
+Completed equations:
+exp(g(x),y) = exp(g(y),x)
+Convergent part: No equation.
+Process 0 (that is, the initial process):
+{1}new x: bitstring;
+{2}let pub: bitstring = g(x) in
+{3}new idA: bitstring;
+{4}new idB: bitstring;
+{5}new LCa: bitstring;
+{6}new LCb: bitstring;
+{7}let hidA: bitstring = h(pair(idA,x)) in
+{8}let hidB: bitstring = h(pair(idB,x)) in
+{9}let Ba: bitstring = g(hidA) in
+{10}let Bb: bitstring = g(hidB) in
+{11}event mainInit(pub,Ba,Bb);
+{12}let Xa: bitstring = h(pair(hidA,LCa)) in
+{13}let Xb: bitstring = h(pair(hidB,LCb)) in
+{14}let Da: bitstring = h(pair(Ba,LCa)) in
+{15}let Db: bitstring = h(pair(Bb,LCb)) in
+{16}out(ChSec, (Ba,LCa,Da));
+{17}out(ChSec, (Bb,LCb,Db));
+{18}insert listS(Ba,LCa,Da);
+{19}insert listS(Bb,LCb,Db);
+{20}event regDone(idA,Ba);
+{21}event regDone(idB,Bb);
+{22}event mainRegistered(Ba,Bb);
+{23}event mainReplicated;
+(
+    {24}!
+    {25}let s: bitstring = x in
+    {26}in(ChPub, (Ci1: bitstring,BaIn: bitstring,Di: bitstring,DIDi: bitstring,Fi: bitstring,Ti: bitstring));
+    {27}event traceSRecvA(BaIn,Ci1,Ti);
+    {28}get listS(=BaIn,LCaDB: bitstring,DaDB: bitstring) in
+    {29}let Ci2p: bitstring = exp(Ci1,s) in
+    {30}let Dip: bitstring = h(pair(hidA,Ci2p)) in
+    {31}let Fip: bitstring = h(pair(hidA,pair(Ci1,pair(Ci2p,pair(Dip,pair(DIDi,Ti)))))) in
+    {32}if (DaDB = h(pair(BaIn,LCaDB))) then
+    {33}if (Dip = Di) then
+    {34}if (Fip = Fi) then
+    {35}let (BbIn: bitstring,Ci2In: bitstring) = DIDi in
+    {36}if (Ci2In = Ci2p) then
+    {37}get listS(=BbIn,LCbDB: bitstring,DbDB: bitstring) in
+    {38}if (DbDB = h(pair(BbIn,LCbDB))) then
+    {39}event acceptASfromA(BaIn,BbIn);
+    {40}new T1s: bitstring;
+    {41}new Ns: bitstring;
+    {42}let TaVal: bitstring = h(pair(Ci2p,BaIn)) in
+    {43}let Y1s: bitstring = h(pair(Ns,LCbDB)) in
+    {44}let Y2s: bitstring = h(pair(TaVal,pair(Ns,BbIn))) in
+    {45}let Y3s: bitstring = h(pair(Ns,pair(TaVal,pair(LCbDB,T1s)))) in
+    {46}event traceSSendB(BaIn,BbIn,Y1s,T1s);
+    {47}out(ChPub, (BaIn,Y1s,Y2s,Y3s,T1s));
+    {48}in(ChPub, (Ba2: bitstring,Bb2: bitstring,Ta2: bitstring,W1b: bitstring,W3b: bitstring,W4b: bitstring,Tb: bitstring));
+    {49}event traceSRecvB(Ba2,Bb2,W1b,Tb);
+    {50}if (Ba2 = BaIn) then
+    {51}if (Bb2 = BbIn) then
+    {52}if (Ta2 = TaVal) then
+    {53}let W2bp: bitstring = exp(W1b,s) in
+    {54}let W3bp: bitstring = h(pair(hidB,W2bp)) in
+    {55}let W4bp: bitstring = h(pair(hidB,pair(TaVal,pair(W1b,pair(W2bp,Tb))))) in
+    {56}if (W3bp = W3b) then
+    {57}if (W4bp = W4b) then
+    {58}let Y5s: bitstring = h(pair(W2bp,BbIn)) in
+    {59}let SK: bitstring = h(pair(TaVal,Y5s)) in
+    {60}event acceptASfromB(BaIn,BbIn,SK);
+    {61}new T2s: bitstring;
+    {62}new Us: bitstring;
+    {63}let Y4s: bitstring = Us in
+    {64}let Y6s: bitstring = h(pair(Y5s,pair(Y4s,pair(TaVal,pair(hidA,T2s))))) in
+    {65}event traceSComplete(BaIn,BbIn,SK,T2s);
+    {66}out(ChPub, (Y4s,Y5s,Y6s,T2s))
+) | (
+    {67}!
+    {68}let LCa_1: bitstring = LCa in
+    {69}if (Xa = h(pair(hidA,LCa_1))) then
+    {70}if (Da = h(pair(Ba,LCa_1))) then
+    {71}new Ti_1: bitstring;
+    {72}new ri: bitstring;
+    {73}let Ci1_1: bitstring = g(ri) in
+    {74}let Ci2: bitstring = exp(pub,ri) in
+    {75}let Di_1: bitstring = h(pair(hidA,Ci2)) in
+    {76}let DIDi_1: bitstring = pair(Bb,Ci2) in
+    {77}let Fi_1: bitstring = h(pair(hidA,pair(Ci1_1,pair(Ci2,pair(Di_1,pair(DIDi_1,Ti_1)))))) in
+    {78}event traceAStart(Ba,Bb,Ci1_1,Ti_1);
+    {79}out(ChPub, (Ci1_1,Ba,Di_1,DIDi_1,Fi_1,Ti_1));
+    {80}in(ChPub, (Y4s_1: bitstring,Y5s_1: bitstring,Y6s_1: bitstring,T2s_1: bitstring));
+    {81}let Ei: bitstring = h(pair(Ci2,Ba)) in
+    {82}event traceARecvServer(Ba,Bb,Y4s_1,Y5s_1,T2s_1);
+    {83}let Y6star: bitstring = h(pair(Y5s_1,pair(Y4s_1,pair(Ei,pair(hidA,T2s_1))))) in
+    {84}if (Y6star = Y6s_1) then
+    {85}let SKa: bitstring = h(pair(Ei,Y5s_1)) in
+    {86}event traceAComplete(Ba,Bb,SKa);
+    {87}event acceptA(Ba,Bb,SKa);
+    {88}event sessionKeyA(SKa)
+) | (
+    {89}!
+    {90}let LCb_1: bitstring = LCb in
+    {91}in(ChPub, (Ba_1: bitstring,Y1s_1: bitstring,Y2s_1: bitstring,Y3s_1: bitstring,T1s_1: bitstring));
+    {92}event traceBStart(Ba_1,Bb,Y1s_1,T1s_1);
+    {93}if (Xb = h(pair(hidB,LCb_1))) then
+    {94}if (Db = h(pair(Bb,LCb_1))) then
+    {95}let Ns_1: bitstring = h(pair(Y1s_1,LCb_1)) in
+    {96}let TaVal_1: bitstring = h(pair(Y2s_1,pair(Ns_1,Bb))) in
+    {97}let Y3star: bitstring = h(pair(Ns_1,pair(TaVal_1,pair(LCb_1,T1s_1)))) in
+    {98}if (Y3star = Y3s_1) then
+    {99}new Tb_1: bitstring;
+    {100}new vb: bitstring;
+    {101}let W1b_1: bitstring = g(vb) in
+    {102}let W2b: bitstring = exp(pub,vb) in
+    {103}let W3b_1: bitstring = h(pair(hidB,W2b)) in
+    {104}let W4b_1: bitstring = h(pair(hidB,pair(TaVal_1,pair(W1b_1,pair(W2b,Tb_1))))) in
+    {105}event traceBSendServer(Ba_1,Bb,W1b_1,Tb_1);
+    {106}out(ChPub, (Ba_1,Bb,TaVal_1,W1b_1,W3b_1,W4b_1,Tb_1));
+    {107}let SKb: bitstring = h(pair(TaVal_1,h(pair(W2b,Bb)))) in
+    {108}event traceBComplete(Ba_1,Bb,SKb);
+    {109}event acceptB(Ba_1,Bb,SKb);
+    {110}event sessionKeyB(SKb)
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}new x: bitstring;
+{3}new idA: bitstring;
+{4}new idB: bitstring;
+{5}new LCa: bitstring;
+{6}new LCb: bitstring;
+{8}let hidB: bitstring = h(pair(idB,x)) in
+{10}let Bb: bitstring = g(hidB) in
+{7}let hidA: bitstring = h(pair(idA,x)) in
+{9}let Ba: bitstring = g(hidA) in
+{2}let pub: bitstring = g(x) in
+{11}event mainInit(pub,Ba,Bb);
+{14}let Da: bitstring = h(pair(Ba,LCa)) in
+{16}out(ChSec, (Ba,LCa,Da));
+{15}let Db: bitstring = h(pair(Bb,LCb)) in
+{17}out(ChSec, (Bb,LCb,Db));
+{18}insert listS(Ba,LCa,Da);
+{19}insert listS(Bb,LCb,Db);
+{20}event regDone(idA,Ba);
+{21}event regDone(idB,Bb);
+{22}event mainRegistered(Ba,Bb);
+{23}event mainReplicated;
+(
+    {24}!
+    {26}in(ChPub, (Ci1: bitstring,BaIn: bitstring,Di: bitstring,DIDi: bitstring,Fi: bitstring,Ti: bitstring));
+    {27}event traceSRecvA(BaIn,Ci1,Ti);
+    {28}get listS(=BaIn,LCaDB: bitstring,DaDB: bitstring) in
+    {32}if (DaDB = h(pair(BaIn,LCaDB))) then
+    {25}let s: bitstring = x in
+    {29}let Ci2p: bitstring = exp(Ci1,s) in
+    {30}let Dip: bitstring = h(pair(hidA,Ci2p)) in
+    {33}if (Dip = Di) then
+    {31}let Fip: bitstring = h(pair(hidA,pair(Ci1,pair(Ci2p,pair(Dip,pair(DIDi,Ti)))))) in
+    {34}if (Fip = Fi) then
+    {35}let (BbIn: bitstring,Ci2In: bitstring) = DIDi in
+    {36}if (Ci2In = Ci2p) then
+    {37}get listS(=BbIn,LCbDB: bitstring,DbDB: bitstring) in
+    {38}if (DbDB = h(pair(BbIn,LCbDB))) then
+    {39}event acceptASfromA(BaIn,BbIn);
+    {40}new T1s: bitstring;
+    {41}new Ns: bitstring;
+    {43}let Y1s: bitstring = h(pair(Ns,LCbDB)) in
+    {46}event traceSSendB(BaIn,BbIn,Y1s,T1s);
+    {42}let TaVal: bitstring = h(pair(Ci2p,BaIn)) in
+    {45}let Y3s: bitstring = h(pair(Ns,pair(TaVal,pair(LCbDB,T1s)))) in
+    {44}let Y2s: bitstring = h(pair(TaVal,pair(Ns,BbIn))) in
+    {47}out(ChPub, (BaIn,Y1s,Y2s,Y3s,T1s));
+    {48}in(ChPub, (Ba2: bitstring,Bb2: bitstring,Ta2: bitstring,W1b: bitstring,W3b: bitstring,W4b: bitstring,Tb: bitstring));
+    {49}event traceSRecvB(Ba2,Bb2,W1b,Tb);
+    {50}if (Ba2 = BaIn) then
+    {51}if (Bb2 = BbIn) then
+    {52}if (Ta2 = TaVal) then
+    {53}let W2bp: bitstring = exp(W1b,s) in
+    {54}let W3bp: bitstring = h(pair(hidB,W2bp)) in
+    {56}if (W3bp = W3b) then
+    {55}let W4bp: bitstring = h(pair(hidB,pair(TaVal,pair(W1b,pair(W2bp,Tb))))) in
+    {57}if (W4bp = W4b) then
+    {58}let Y5s: bitstring = h(pair(W2bp,BbIn)) in
+    {59}let SK: bitstring = h(pair(TaVal,Y5s)) in
+    {60}event acceptASfromB(BaIn,BbIn,SK);
+    {61}new T2s: bitstring;
+    {62}new Us: bitstring;
+    {65}event traceSComplete(BaIn,BbIn,SK,T2s);
+    {63}let Y4s: bitstring = Us in
+    {64}let Y6s: bitstring = h(pair(Y5s,pair(Y4s,pair(TaVal,pair(hidA,T2s))))) in
+    {66}out(ChPub, (Y4s,Y5s,Y6s,T2s))
+) | (
+    {67}!
+    {68}let LCa_1: bitstring = LCa in
+    {12}let Xa: bitstring = h(pair(hidA,LCa)) in
+    {69}if (Xa = h(pair(hidA,LCa_1))) then
+    {70}if (Da = h(pair(Ba,LCa_1))) then
+    {71}new Ti_1: bitstring;
+    {72}new ri: bitstring;
+    {73}let Ci1_1: bitstring = g(ri) in
+    {78}event traceAStart(Ba,Bb,Ci1_1,Ti_1);
+    {74}let Ci2: bitstring = exp(pub,ri) in
+    {76}let DIDi_1: bitstring = pair(Bb,Ci2) in
+    {75}let Di_1: bitstring = h(pair(hidA,Ci2)) in
+    {77}let Fi_1: bitstring = h(pair(hidA,pair(Ci1_1,pair(Ci2,pair(Di_1,pair(DIDi_1,Ti_1)))))) in
+    {79}out(ChPub, (Ci1_1,Ba,Di_1,DIDi_1,Fi_1,Ti_1));
+    {80}in(ChPub, (Y4s_1: bitstring,Y5s_1: bitstring,Y6s_1: bitstring,T2s_1: bitstring));
+    {82}event traceARecvServer(Ba,Bb,Y4s_1,Y5s_1,T2s_1);
+    {81}let Ei: bitstring = h(pair(Ci2,Ba)) in
+    {83}let Y6star: bitstring = h(pair(Y5s_1,pair(Y4s_1,pair(Ei,pair(hidA,T2s_1))))) in
+    {84}if (Y6star = Y6s_1) then
+    {85}let SKa: bitstring = h(pair(Ei,Y5s_1)) in
+    {86}event traceAComplete(Ba,Bb,SKa);
+    {87}event acceptA(Ba,Bb,SKa);
+    {88}event sessionKeyA(SKa)
+) | (
+    {89}!
+    {91}in(ChPub, (Ba_1: bitstring,Y1s_1: bitstring,Y2s_1: bitstring,Y3s_1: bitstring,T1s_1: bitstring));
+    {92}event traceBStart(Ba_1,Bb,Y1s_1,T1s_1);
+    {90}let LCb_1: bitstring = LCb in
+    {13}let Xb: bitstring = h(pair(hidB,LCb)) in
+    {93}if (Xb = h(pair(hidB,LCb_1))) then
+    {94}if (Db = h(pair(Bb,LCb_1))) then
+    {95}let Ns_1: bitstring = h(pair(Y1s_1,LCb_1)) in
+    {96}let TaVal_1: bitstring = h(pair(Y2s_1,pair(Ns_1,Bb))) in
+    {97}let Y3star: bitstring = h(pair(Ns_1,pair(TaVal_1,pair(LCb_1,T1s_1)))) in
+    {98}if (Y3star = Y3s_1) then
+    {99}new Tb_1: bitstring;
+    {100}new vb: bitstring;
+    {101}let W1b_1: bitstring = g(vb) in
+    {105}event traceBSendServer(Ba_1,Bb,W1b_1,Tb_1);
+    {102}let W2b: bitstring = exp(pub,vb) in
+    {104}let W4b_1: bitstring = h(pair(hidB,pair(TaVal_1,pair(W1b_1,pair(W2b,Tb_1))))) in
+    {103}let W3b_1: bitstring = h(pair(hidB,W2b)) in
+    {106}out(ChPub, (Ba_1,Bb,TaVal_1,W1b_1,W3b_1,W4b_1,Tb_1));
+    {107}let SKb: bitstring = h(pair(TaVal_1,h(pair(W2b,Bb)))) in
+    {108}event traceBComplete(Ba_1,Bb,SKb);
+    {109}event acceptB(Ba_1,Bb,SKb);
+    {110}event sessionKeyB(SKb)
+)
+
+-- Query inj-event(sessionKeyA(k)) ==> inj-event(sessionKeyB(k)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 199 rules (39 with conclusion selected). Queue: 33 rules.
+400 rules inserted. Base: 341 rules (39 with conclusion selected). Queue: 53 rules.
+600 rules inserted. Base: 476 rules (39 with conclusion selected). Queue: 99 rules.
+800 rules inserted. Base: 611 rules (39 with conclusion selected). Queue: 108 rules.
+1000 rules inserted. Base: 725 rules (39 with conclusion selected). Queue: 91 rules.
+1200 rules inserted. Base: 832 rules (39 with conclusion selected). Queue: 71 rules.
+1400 rules inserted. Base: 975 rules (39 with conclusion selected). Queue: 95 rules.
+1600 rules inserted. Base: 1114 rules (39 with conclusion selected). Queue: 154 rules.
+1800 rules inserted. Base: 1241 rules (39 with conclusion selected). Queue: 206 rules.
+2000 rules inserted. Base: 1340 rules (39 with conclusion selected). Queue: 230 rules.
+2200 rules inserted. Base: 1367 rules (39 with conclusion selected). Queue: 231 rules.
+2400 rules inserted. Base: 1390 rules (39 with conclusion selected). Queue: 226 rules.
+2600 rules inserted. Base: 1447 rules (39 with conclusion selected). Queue: 214 rules.
+2800 rules inserted. Base: 1511 rules (39 with conclusion selected). Queue: 183 rules.
+3000 rules inserted. Base: 1560 rules (39 with conclusion selected). Queue: 154 rules.
+3200 rules inserted. Base: 1657 rules (39 with conclusion selected). Queue: 59 rules.
+Starting query inj-event(sessionKeyA(k)) ==> inj-event(sessionKeyB(k))
+RESULT inj-event(sessionKeyA(k)) ==> inj-event(sessionKeyB(k)) is true.
+-- Query inj-event(sessionKeyB(k)) ==> inj-event(sessionKeyA(k)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 199 rules (39 with conclusion selected). Queue: 33 rules.
+400 rules inserted. Base: 343 rules (39 with conclusion selected). Queue: 52 rules.
+600 rules inserted. Base: 475 rules (39 with conclusion selected). Queue: 100 rules.
+800 rules inserted. Base: 612 rules (39 with conclusion selected). Queue: 108 rules.
+1000 rules inserted. Base: 726 rules (39 with conclusion selected). Queue: 90 rules.
+1200 rules inserted. Base: 832 rules (39 with conclusion selected). Queue: 71 rules.
+1400 rules inserted. Base: 975 rules (39 with conclusion selected). Queue: 95 rules.
+1600 rules inserted. Base: 1115 rules (39 with conclusion selected). Queue: 154 rules.
+1800 rules inserted. Base: 1242 rules (39 with conclusion selected). Queue: 207 rules.
+2000 rules inserted. Base: 1341 rules (39 with conclusion selected). Queue: 230 rules.
+2200 rules inserted. Base: 1368 rules (39 with conclusion selected). Queue: 231 rules.
+2400 rules inserted. Base: 1391 rules (39 with conclusion selected). Queue: 226 rules.
+2600 rules inserted. Base: 1448 rules (39 with conclusion selected). Queue: 215 rules.
+2800 rules inserted. Base: 1511 rules (39 with conclusion selected). Queue: 183 rules.
+3000 rules inserted. Base: 1560 rules (39 with conclusion selected). Queue: 154 rules.
+3200 rules inserted. Base: 1657 rules (39 with conclusion selected). Queue: 59 rules.
+Starting query inj-event(sessionKeyB(k)) ==> inj-event(sessionKeyA(k))
+RESULT inj-event(sessionKeyB(k)) ==> inj-event(sessionKeyA(k)) is true.
+-- Query inj-event(acceptB(ba,bb,sk)) ==> inj-event(acceptASfromA(ba,bb)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 199 rules (39 with conclusion selected). Queue: 33 rules.
+400 rules inserted. Base: 343 rules (39 with conclusion selected). Queue: 52 rules.
+600 rules inserted. Base: 475 rules (39 with conclusion selected). Queue: 100 rules.
+800 rules inserted. Base: 612 rules (39 with conclusion selected). Queue: 108 rules.
+1000 rules inserted. Base: 726 rules (39 with conclusion selected). Queue: 90 rules.
+1200 rules inserted. Base: 832 rules (39 with conclusion selected). Queue: 72 rules.
+1400 rules inserted. Base: 977 rules (39 with conclusion selected). Queue: 100 rules.
+1600 rules inserted. Base: 1113 rules (39 with conclusion selected). Queue: 158 rules.
+1800 rules inserted. Base: 1254 rules (39 with conclusion selected). Queue: 221 rules.
+2000 rules inserted. Base: 1397 rules (39 with conclusion selected). Queue: 251 rules.
+2200 rules inserted. Base: 1439 rules (39 with conclusion selected). Queue: 263 rules.
+2400 rules inserted. Base: 1455 rules (39 with conclusion selected). Queue: 266 rules.
+2600 rules inserted. Base: 1502 rules (39 with conclusion selected). Queue: 275 rules.
+2800 rules inserted. Base: 1568 rules (39 with conclusion selected). Queue: 268 rules.
+3000 rules inserted. Base: 1632 rules (39 with conclusion selected). Queue: 239 rules.
+3200 rules inserted. Base: 1678 rules (39 with conclusion selected). Queue: 209 rules.
+3400 rules inserted. Base: 1748 rules (39 with conclusion selected). Queue: 145 rules.
+3600 rules inserted. Base: 1880 rules (39 with conclusion selected). Queue: 15 rules.
+Starting query inj-event(acceptB(ba,bb,sk)) ==> inj-event(acceptASfromA(ba,bb))
+RESULT inj-event(acceptB(ba,bb,sk)) ==> inj-event(acceptASfromA(ba,bb)) is true.
+-- Query inj-event(acceptA(ba,bb,sk)) ==> inj-event(acceptASfromB(ba,bb,sk)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 199 rules (39 with conclusion selected). Queue: 33 rules.
+400 rules inserted. Base: 341 rules (39 with conclusion selected). Queue: 53 rules.
+600 rules inserted. Base: 476 rules (39 with conclusion selected). Queue: 99 rules.
+800 rules inserted. Base: 611 rules (39 with conclusion selected). Queue: 108 rules.
+1000 rules inserted. Base: 725 rules (39 with conclusion selected). Queue: 91 rules.
+1200 rules inserted. Base: 832 rules (39 with conclusion selected). Queue: 72 rules.
+1400 rules inserted. Base: 976 rules (39 with conclusion selected). Queue: 100 rules.
+1600 rules inserted. Base: 1112 rules (39 with conclusion selected). Queue: 157 rules.
+1800 rules inserted. Base: 1253 rules (39 with conclusion selected). Queue: 221 rules.
+2000 rules inserted. Base: 1396 rules (39 with conclusion selected). Queue: 250 rules.
+2200 rules inserted. Base: 1438 rules (39 with conclusion selected). Queue: 263 rules.
+2400 rules inserted. Base: 1455 rules (39 with conclusion selected). Queue: 266 rules.
+2600 rules inserted. Base: 1501 rules (39 with conclusion selected). Queue: 275 rules.
+2800 rules inserted. Base: 1567 rules (39 with conclusion selected). Queue: 269 rules.
+3000 rules inserted. Base: 1632 rules (39 with conclusion selected). Queue: 239 rules.
+3200 rules inserted. Base: 1678 rules (39 with conclusion selected). Queue: 209 rules.
+3400 rules inserted. Base: 1747 rules (39 with conclusion selected). Queue: 146 rules.
+3600 rules inserted. Base: 1879 rules (39 with conclusion selected). Queue: 16 rules.
+Starting query inj-event(acceptA(ba,bb,sk)) ==> inj-event(acceptASfromB(ba,bb,sk))
+RESULT inj-event(acceptA(ba,bb,sk)) ==> inj-event(acceptASfromB(ba,bb,sk)) is true.
+-- Query inj-event(acceptA(ba,bb,sk)) ==> inj-event(acceptB(ba,bb,sk)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 199 rules (39 with conclusion selected). Queue: 33 rules.
+400 rules inserted. Base: 341 rules (39 with conclusion selected). Queue: 53 rules.
+600 rules inserted. Base: 476 rules (39 with conclusion selected). Queue: 99 rules.
+800 rules inserted. Base: 611 rules (39 with conclusion selected). Queue: 108 rules.
+1000 rules inserted. Base: 725 rules (39 with conclusion selected). Queue: 91 rules.
+1200 rules inserted. Base: 832 rules (39 with conclusion selected). Queue: 71 rules.
+1400 rules inserted. Base: 975 rules (39 with conclusion selected). Queue: 95 rules.
+1600 rules inserted. Base: 1114 rules (39 with conclusion selected). Queue: 154 rules.
+1800 rules inserted. Base: 1241 rules (39 with conclusion selected). Queue: 206 rules.
+2000 rules inserted. Base: 1340 rules (39 with conclusion selected). Queue: 230 rules.
+2200 rules inserted. Base: 1367 rules (39 with conclusion selected). Queue: 231 rules.
+2400 rules inserted. Base: 1390 rules (39 with conclusion selected). Queue: 226 rules.
+2600 rules inserted. Base: 1447 rules (39 with conclusion selected). Queue: 214 rules.
+2800 rules inserted. Base: 1511 rules (39 with conclusion selected). Queue: 183 rules.
+3000 rules inserted. Base: 1560 rules (39 with conclusion selected). Queue: 154 rules.
+3200 rules inserted. Base: 1657 rules (39 with conclusion selected). Queue: 59 rules.
+Starting query inj-event(acceptA(ba,bb,sk)) ==> inj-event(acceptB(ba,bb,sk))
+RESULT inj-event(acceptA(ba,bb,sk)) ==> inj-event(acceptB(ba,bb,sk)) is true.
+-- Query inj-event(traceAComplete(ba,bb,sk)) ==> inj-event(acceptA(ba,bb,sk)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 199 rules (39 with conclusion selected). Queue: 33 rules.
+400 rules inserted. Base: 341 rules (39 with conclusion selected). Queue: 53 rules.
+600 rules inserted. Base: 476 rules (39 with conclusion selected). Queue: 99 rules.
+800 rules inserted. Base: 611 rules (39 with conclusion selected). Queue: 108 rules.
+1000 rules inserted. Base: 725 rules (39 with conclusion selected). Queue: 91 rules.
+1200 rules inserted. Base: 832 rules (39 with conclusion selected). Queue: 71 rules.
+1400 rules inserted. Base: 975 rules (39 with conclusion selected). Queue: 95 rules.
+1600 rules inserted. Base: 1114 rules (39 with conclusion selected). Queue: 154 rules.
+1800 rules inserted. Base: 1241 rules (39 with conclusion selected). Queue: 206 rules.
+2000 rules inserted. Base: 1340 rules (39 with conclusion selected). Queue: 230 rules.
+2200 rules inserted. Base: 1367 rules (39 with conclusion selected). Queue: 231 rules.
+2400 rules inserted. Base: 1390 rules (39 with conclusion selected). Queue: 226 rules.
+2600 rules inserted. Base: 1447 rules (39 with conclusion selected). Queue: 214 rules.
+2800 rules inserted. Base: 1511 rules (39 with conclusion selected). Queue: 183 rules.
+3000 rules inserted. Base: 1560 rules (39 with conclusion selected). Queue: 154 rules.
+3200 rules inserted. Base: 1657 rules (39 with conclusion selected). Queue: 59 rules.
+Starting query inj-event(traceAComplete(ba,bb,sk)) ==> inj-event(acceptA(ba,bb,sk))
+RESULT inj-event(traceAComplete(ba,bb,sk)) ==> inj-event(acceptA(ba,bb,sk)) is true.
+-- Query inj-event(acceptA(ba,bb,sk)) ==> inj-event(traceAComplete(ba,bb,sk)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 199 rules (39 with conclusion selected). Queue: 33 rules.
+400 rules inserted. Base: 341 rules (39 with conclusion selected). Queue: 53 rules.
+600 rules inserted. Base: 476 rules (39 with conclusion selected). Queue: 99 rules.
+800 rules inserted. Base: 611 rules (39 with conclusion selected). Queue: 108 rules.
+1000 rules inserted. Base: 725 rules (39 with conclusion selected). Queue: 91 rules.
+1200 rules inserted. Base: 832 rules (39 with conclusion selected). Queue: 71 rules.
+1400 rules inserted. Base: 975 rules (39 with conclusion selected). Queue: 95 rules.
+1600 rules inserted. Base: 1114 rules (39 with conclusion selected). Queue: 154 rules.
+1800 rules inserted. Base: 1241 rules (39 with conclusion selected). Queue: 206 rules.
+2000 rules inserted. Base: 1340 rules (39 with conclusion selected). Queue: 230 rules.
+2200 rules inserted. Base: 1367 rules (39 with conclusion selected). Queue: 231 rules.
+2400 rules inserted. Base: 1390 rules (39 with conclusion selected). Queue: 226 rules.
+2600 rules inserted. Base: 1447 rules (39 with conclusion selected). Queue: 214 rules.
+2800 rules inserted. Base: 1511 rules (39 with conclusion selected). Queue: 183 rules.
+3000 rules inserted. Base: 1560 rules (39 with conclusion selected). Queue: 154 rules.
+3200 rules inserted. Base: 1657 rules (39 with conclusion selected). Queue: 59 rules.
+Starting query inj-event(acceptA(ba,bb,sk)) ==> inj-event(traceAComplete(ba,bb,sk))
+RESULT inj-event(acceptA(ba,bb,sk)) ==> inj-event(traceAComplete(ba,bb,sk)) is true.
+-- Query inj-event(traceBComplete(ba,bb,sk)) ==> inj-event(acceptB(ba,bb,sk)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 199 rules (39 with conclusion selected). Queue: 33 rules.
+400 rules inserted. Base: 343 rules (39 with conclusion selected). Queue: 52 rules.
+600 rules inserted. Base: 475 rules (39 with conclusion selected). Queue: 100 rules.
+800 rules inserted. Base: 612 rules (39 with conclusion selected). Queue: 108 rules.
+1000 rules inserted. Base: 726 rules (39 with conclusion selected). Queue: 90 rules.
+1200 rules inserted. Base: 832 rules (39 with conclusion selected). Queue: 71 rules.
+1400 rules inserted. Base: 975 rules (39 with conclusion selected). Queue: 95 rules.
+1600 rules inserted. Base: 1115 rules (39 with conclusion selected). Queue: 154 rules.
+1800 rules inserted. Base: 1242 rules (39 with conclusion selected). Queue: 207 rules.
+2000 rules inserted. Base: 1341 rules (39 with conclusion selected). Queue: 230 rules.
+2200 rules inserted. Base: 1368 rules (39 with conclusion selected). Queue: 231 rules.
+2400 rules inserted. Base: 1391 rules (39 with conclusion selected). Queue: 226 rules.
+2600 rules inserted. Base: 1448 rules (39 with conclusion selected). Queue: 215 rules.
+2800 rules inserted. Base: 1511 rules (39 with conclusion selected). Queue: 183 rules.
+3000 rules inserted. Base: 1560 rules (39 with conclusion selected). Queue: 154 rules.
+3200 rules inserted. Base: 1657 rules (39 with conclusion selected). Queue: 59 rules.
+Starting query inj-event(traceBComplete(ba,bb,sk)) ==> inj-event(acceptB(ba,bb,sk))
+RESULT inj-event(traceBComplete(ba,bb,sk)) ==> inj-event(acceptB(ba,bb,sk)) is true.
+-- Query inj-event(acceptB(ba,bb,sk)) ==> inj-event(traceBComplete(ba,bb,sk)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 199 rules (39 with conclusion selected). Queue: 33 rules.
+400 rules inserted. Base: 343 rules (39 with conclusion selected). Queue: 52 rules.
+600 rules inserted. Base: 475 rules (39 with conclusion selected). Queue: 100 rules.
+800 rules inserted. Base: 612 rules (39 with conclusion selected). Queue: 108 rules.
+1000 rules inserted. Base: 726 rules (39 with conclusion selected). Queue: 90 rules.
+1200 rules inserted. Base: 832 rules (39 with conclusion selected). Queue: 71 rules.
+1400 rules inserted. Base: 975 rules (39 with conclusion selected). Queue: 95 rules.
+1600 rules inserted. Base: 1115 rules (39 with conclusion selected). Queue: 154 rules.
+1800 rules inserted. Base: 1242 rules (39 with conclusion selected). Queue: 207 rules.
+2000 rules inserted. Base: 1341 rules (39 with conclusion selected). Queue: 230 rules.
+2200 rules inserted. Base: 1368 rules (39 with conclusion selected). Queue: 231 rules.
+2400 rules inserted. Base: 1391 rules (39 with conclusion selected). Queue: 226 rules.
+2600 rules inserted. Base: 1448 rules (39 with conclusion selected). Queue: 215 rules.
+2800 rules inserted. Base: 1511 rules (39 with conclusion selected). Queue: 183 rules.
+3000 rules inserted. Base: 1560 rules (39 with conclusion selected). Queue: 154 rules.
+3200 rules inserted. Base: 1657 rules (39 with conclusion selected). Queue: 59 rules.
+Starting query inj-event(acceptB(ba,bb,sk)) ==> inj-event(traceBComplete(ba,bb,sk))
+RESULT inj-event(acceptB(ba,bb,sk)) ==> inj-event(traceBComplete(ba,bb,sk)) is true.
+-- Query inj-event(traceAComplete(ba,bb,sk)) ==> inj-event(traceBComplete(ba,bb,sk)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 199 rules (39 with conclusion selected). Queue: 33 rules.
+400 rules inserted. Base: 341 rules (39 with conclusion selected). Queue: 53 rules.
+600 rules inserted. Base: 476 rules (39 with conclusion selected). Queue: 99 rules.
+800 rules inserted. Base: 611 rules (39 with conclusion selected). Queue: 108 rules.
+1000 rules inserted. Base: 725 rules (39 with conclusion selected). Queue: 91 rules.
+1200 rules inserted. Base: 832 rules (39 with conclusion selected). Queue: 71 rules.
+1400 rules inserted. Base: 975 rules (39 with conclusion selected). Queue: 95 rules.
+1600 rules inserted. Base: 1114 rules (39 with conclusion selected). Queue: 154 rules.
+1800 rules inserted. Base: 1241 rules (39 with conclusion selected). Queue: 206 rules.
+2000 rules inserted. Base: 1340 rules (39 with conclusion selected). Queue: 230 rules.
+2200 rules inserted. Base: 1367 rules (39 with conclusion selected). Queue: 231 rules.
+2400 rules inserted. Base: 1390 rules (39 with conclusion selected). Queue: 226 rules.
+2600 rules inserted. Base: 1447 rules (39 with conclusion selected). Queue: 214 rules.
+2800 rules inserted. Base: 1511 rules (39 with conclusion selected). Queue: 183 rules.
+3000 rules inserted. Base: 1560 rules (39 with conclusion selected). Queue: 154 rules.
+3200 rules inserted. Base: 1657 rules (39 with conclusion selected). Queue: 59 rules.
+Starting query inj-event(traceAComplete(ba,bb,sk)) ==> inj-event(traceBComplete(ba,bb,sk))
+RESULT inj-event(traceAComplete(ba,bb,sk)) ==> inj-event(traceBComplete(ba,bb,sk)) is true.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query inj-event(sessionKeyA(k)) ==> inj-event(sessionKeyB(k)) is true.
+
+Query inj-event(sessionKeyB(k)) ==> inj-event(sessionKeyA(k)) is true.
+
+Query inj-event(acceptB(ba,bb,sk)) ==> inj-event(acceptASfromA(ba,bb)) is true.
+
+Query inj-event(acceptA(ba,bb,sk)) ==> inj-event(acceptASfromB(ba,bb,sk)) is true.
+
+Query inj-event(acceptA(ba,bb,sk)) ==> inj-event(acceptB(ba,bb,sk)) is true.
+
+Query inj-event(traceAComplete(ba,bb,sk)) ==> inj-event(acceptA(ba,bb,sk)) is true.
+
+Query inj-event(acceptA(ba,bb,sk)) ==> inj-event(traceAComplete(ba,bb,sk)) is true.
+
+Query inj-event(traceBComplete(ba,bb,sk)) ==> inj-event(acceptB(ba,bb,sk)) is true.
+
+Query inj-event(acceptB(ba,bb,sk)) ==> inj-event(traceBComplete(ba,bb,sk)) is true.
+
+Query inj-event(traceAComplete(ba,bb,sk)) ==> inj-event(traceBComplete(ba,bb,sk)) is true.
+
+--------------------------------------------------------------
+
